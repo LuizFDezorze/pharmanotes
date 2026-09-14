@@ -2,8 +2,12 @@ name: Supabase Keep-Alive
 
 on:
   schedule:
-    # Toda segunda-feira às 09:00 UTC (~06:00 horário de Brasília)
-    - cron: "0 9 * * 1"
+    # Todo dia às 09:00 UTC (~06:00 horário de Brasília)
+    # Frequência diária (não semanal) para dar margem de segurança: o Supabase
+    # pausa projetos free após ~7 dias de inatividade, e o agendamento do
+    # GitHub Actions pode atrasar algumas horas — rodar 1x/semana deixou a
+    # margem curta demais e o projeto pausou mesmo com o workflow funcionando.
+    - cron: "0 9 * * *"
   workflow_dispatch: {} # permite rodar manualmente pelo GitHub também
 
 jobs:

@@ -17,7 +17,7 @@ Plataforma colaborativa de notas clínicas e referências farmacêuticas.
 
 ## CI (GitHub Actions)
 
-- `.github/workflows/keep-alive.yml` — ping semanal (segunda 09:00 UTC, também disparável via `workflow_dispatch`) na REST API do Supabase (`/rest/v1/notes?select=id&limit=1`) para evitar que o projeto seja pausado por inatividade no tier free
+- `.github/workflows/keep-alive.yml` — ping diário (09:00 UTC, também disparável via `workflow_dispatch`) na REST API do Supabase (`/rest/v1/notes?select=id&limit=1`) para evitar que o projeto seja pausado por inatividade no tier free (era semanal, mas o projeto pausou mesmo com o workflow rodando com sucesso — o limite de ~7 dias de inatividade do Supabase somado a atrasos do agendamento do GitHub Actions deixava a margem curta demais)
 - Depende dos repository secrets `SUPABASE_URL` (Project URL, sem `/rest/v1/`) e `SUPABASE_ANON_KEY` (chave anon/public) — cadastrados em Settings → Secrets and variables → Actions; independentes das env vars `VITE_*` da Vercel
 
 ## Comandos
