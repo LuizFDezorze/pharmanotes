@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext'
 import { formatDate, initials, avatarColor } from '../../lib/utils'
 import { categoryColors } from '../../data/mock'
 import RichTextEditor from '../../components/editor/RichTextEditor'
+import { NOTE_TEMPLATE, NOTE_WORD_LIMIT, isBlankNote, publishBlocker } from '../../lib/noteTemplate'
 
 const INPUT =
   'text-sm border border-gray-200 rounded-lg px-3 py-2 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent w-full'
@@ -36,16 +37,21 @@ function AdminNoteEditor({ note, categories, authorId, onSaved, onCancel }) {
   const isEditing = !!note
   const [title, setTitle] = useState(note?.title ?? '')
   const [categoryId, setCategoryId] = useState(note?.category_id ?? categories[0]?.id ?? '')
-  const [content, setContent] = useState(note?.content ?? '')
+  const [content, setContent] = useState(note?.content ?? NOTE_TEMPLATE)
   const [tagInput, setTagInput] = useState(note?.tagInput ?? '')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  const isContentEmpty = !content || content === '<p></p>'
+  const isContentEmpty = isBlankNote(content)
 
   async function save(status) {
     if (!title.trim() || isContentEmpty) {
       setError('Título e conteúdo são obrigatórios.')
+      return
+    }
+    const blocker = status === 'published' ? publishBlocker({ title, content }) : null
+    if (blocker) {
+      setError(blocker)
       return
     }
     setError('')
@@ -136,7 +142,7 @@ function AdminNoteEditor({ note, categories, authorId, onSaved, onCancel }) {
 
       <div className="flex flex-col gap-1.5">
         <label className="text-xs font-medium text-gray-700">Conteúdo</label>
-        <RichTextEditor content={content} onChange={setContent} />
+        <RichTextEditor content={content} onChange={setContent} wordLimit={NOTE_WORD_LIMIT} />
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -405,6 +411,20 @@ function NotesTab() {
   }
 
   async function publishNote(noteId) {
+    const { data } = await supabase
+      .from('notes')
+      .select('title, content')
+      .eq('id', noteId)
+      .single()
+    if (!data) {
+      alert('Não foi possível conferir a nota. Tente novamente.')
+      return
+    }
+    const blocker = publishBlocker(data)
+    if (blocker) {
+      alert(blocker)
+      return
+    }
     await supabase.from('notes').update({ status: 'published' }).eq('id', noteId)
     setNotes((prev) => prev.filter((n) => n.id !== noteId))
   }
@@ -424,6 +444,7 @@ function NotesTab() {
     <div>
       {showEditor && (
         <AdminNoteEditor
+          key={editingNote?.id ?? 'new'}
           note={editingNote}
           categories={categories}
           authorId={user?.id}

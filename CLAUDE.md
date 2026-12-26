@@ -38,6 +38,7 @@ src/
 │   ├── editor/ResizableImage.js   # extensão Image custom: resize por arrasto + alinhamento/wrap
 │   ├── layout/Header.jsx
 │   ├── layout/Footer.jsx
+│   ├── layout/ScrollToTop.jsx     # abre cada página no topo (exceto no "voltar")
 │   ├── layout/ProtectedRoute.jsx  # guarda rotas por role/status
 │   └── notes/
 │       ├── CategoryFilter.jsx
@@ -47,6 +48,7 @@ src/
 ├── hooks/useFavorites.js          # toggle otimista de favoritos
 ├── lib/
 │   ├── supabase.js                # cliente Supabase (env vars)
+│   ├── noteTemplate.js            # padrão das notas: modelo, limite de palavras, travas de publicação
 │   └── utils.js                   # formatDate, initials, avatarColor, stripHtml, normalizeNote
 ├── data/mock.js                   # só categoryColors (não há mocks)
 └── pages/
@@ -111,6 +113,14 @@ Toolbar em grupos:
   - Alinhar à esquerda/direita usa `float`, então o texto digitado/existente flui ao lado da imagem; centro é `display: block; margin: auto` (sem wrap)
 
 > Não usar `overflow-hidden` no wrapper do editor — o painel Ω usa `position: absolute` e seria cortado.
+
+## Padrão das notas
+
+- Estrutura: Faça → Como → Atenção → Por quê → Fonte → Revisada em; até 150 palavras sem contar a fonte
+- Notas de mecanismo usam "Ideia central" no lugar de "Faça"
+- Dose, limite e alerta de segurança nunca são cortados para caber no limite
+- Não citar estoque ou dados internos do hospital: o site é público
+- `noteTemplate.js` preenche a nota nova, conta as palavras (só avisa, não bloqueia) e impede publicar nota com `[ARQUIVO]` no título ou com `[preencher ao publicar]` no texto
 
 ## Segurança
 

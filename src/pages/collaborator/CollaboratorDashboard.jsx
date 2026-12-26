@@ -7,6 +7,7 @@ import { formatDate, normalizeNote, initials, avatarColor } from '../../lib/util
 import { categoryColors } from '../../data/mock'
 import NoteCard from '../../components/notes/NoteCard'
 import RichTextEditor from '../../components/editor/RichTextEditor'
+import { NOTE_TEMPLATE, NOTE_WORD_LIMIT, isBlankNote } from '../../lib/noteTemplate'
 
 function ProfileCard({ profile: initial }) {
   const [bio, setBio] = useState(initial?.bio ?? '')
@@ -81,12 +82,12 @@ function NoteEditor({ note, categories, onSaved, onCancel }) {
   const isEditing = !!note
   const [title, setTitle] = useState(note?.title ?? '')
   const [categoryId, setCategoryId] = useState(note?.category_id ?? categories[0]?.id ?? '')
-  const [content, setContent] = useState(note?.content ?? '')
+  const [content, setContent] = useState(note?.content ?? NOTE_TEMPLATE)
   const [tagInput, setTagInput] = useState(note?.tagInput ?? '')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  const isContentEmpty = !content || content === '<p></p>'
+  const isContentEmpty = isBlankNote(content)
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -202,7 +203,7 @@ function NoteEditor({ note, categories, onSaved, onCancel }) {
 
       <div className="flex flex-col gap-1.5">
         <label className="text-xs font-medium text-gray-700">Conteúdo</label>
-        <RichTextEditor content={content} onChange={setContent} />
+        <RichTextEditor content={content} onChange={setContent} wordLimit={NOTE_WORD_LIMIT} />
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -364,6 +365,7 @@ export default function CollaboratorDashboard() {
       {showEditor && (
         <div className="mb-6">
           <NoteEditor
+            key={editingNote?.id ?? 'new'}
             note={editingNote}
             categories={categories}
             onSaved={handleSaved}

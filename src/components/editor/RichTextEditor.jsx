@@ -9,6 +9,7 @@ import { TextStyle, FontFamily, FontSize } from '@tiptap/extension-text-style'
 import { useRef, useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabase'
 import ResizableImage from './ResizableImage'
+import { countNoteWords } from '../../lib/noteTemplate'
 
 // StarterKit v3 já inclui: Bold, Italic, Underline, Heading, BulletList,
 // OrderedList, Strike, Code, CodeBlock, Blockquote, HardBreak, HorizontalRule.
@@ -481,7 +482,8 @@ function insertImageAtSelection(view, url) {
   view.dispatch(tr.replaceSelectionWith(node))
 }
 
-export default function RichTextEditor({ content, onChange }) {
+export default function RichTextEditor({ content, onChange, wordLimit }) {
+  const words = wordLimit ? countNoteWords(content) : 0
   const fileInputRef = useRef(null)
 
   const editor = useEditor({
@@ -575,6 +577,14 @@ export default function RichTextEditor({ content, onChange }) {
           className="hidden"
           onChange={handleImageUpload}
         />
+        {wordLimit && (
+          <span
+            className={`ml-auto text-xs ${words > wordLimit ? 'text-amber-700 font-medium' : 'text-gray-400'}`}
+            title="A fonte e a data de revisão não entram na conta"
+          >
+            {words} / {wordLimit} palavras
+          </span>
+        )}
       </div>
     </div>
   )
